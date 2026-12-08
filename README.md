@@ -14,8 +14,8 @@ const dave = {
   },
   caresAbout: ["testability", "security", "clear architecture"],
   roots: "QA & test automation → full-stack TypeScript → Go backend → software architecture",
-  now: ["Laplace, an AI agent platform for teams", "security R&D team"],
-  contact: "mrdavidsaguev@proton.me",
+  now: ["building AI agents & agentic systems"],
+  contact: "davesai@proton.me",
 } satisfies Engineer;
 ```
 
