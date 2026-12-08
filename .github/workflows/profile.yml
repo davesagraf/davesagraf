@@ -1,0 +1,64 @@
+# Rebuilds the README images and the interactive graph whenever profile/graph.yml changes.
+# One-time setup: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+name: Build profile
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - profile/**
+      - scripts/**
+      - package.json
+      - package-lock.json
+      - .github/workflows/profile.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit the regenerated images
+  pages: write
+  id-token: write
+
+concurrency:
+  group: profile
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      # Pushes made with GITHUB_TOKEN don't trigger workflows, so this can't loop.
+      - name: Commit regenerated images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets
+          if git diff --cached --quiet; then
+            echo "Images unchanged"
+          else
+            git commit -m "chore: rebuild profile images"
+            git push
+          fi
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

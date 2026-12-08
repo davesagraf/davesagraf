@@ -1,0 +1,226 @@
+# Single source of truth for the profile.
+# `npm run build` turns this file into:
+#   assets/knowledge-map-{dark,light}.svg   static map for the README (nodes with `core: true`)
+#   assets/timeline-{dark,light}.svg        career timeline for the README
+#   site/index.html                         interactive 3D graph (every node) for GitHub Pages
+#
+# Node fields:
+#   id      unique key, used in `related`, `links` and the timeline
+#   label   text shown on the map
+#   icon    Simple Icons slug (https://simpleicons.org). Leave it out when there is no icon:
+#           the node still shows up as a plain label, so nothing is ever blocked by a missing icon.
+#   kind    tool (default) | concept | project
+#   core    true = also shown on the static README map; everything is shown on the 3D graph
+#   url     official site, opened from the 3D graph
+#   note    one line shown in the 3D graph's details panel
+#   related extra edges to other node ids
+
+person:
+  name: Dave
+  handle: davesagraf
+  title: Software engineer & architect
+  site: https://davesagraf.github.io/davesagraf/
+
+groups:
+  - id: ai
+    label: AI Engineering
+    color: { dark: "#A371F7", light: "#8250DF" }
+    nodes:
+      - { id: llm, label: LLMs, kind: concept, core: true, note: "Large language models: the core technology of modern AI, usually built on the Transformer architecture.", related: [agents, rag] }
+      - { id: agents, label: AI agents, kind: concept, core: true, note: "Agents and agentic systems: models using tools in a loop, with limits, permissions and approvals." }
+      - { id: mcp, label: MCP, icon: modelcontextprotocol, core: true, url: "https://modelcontextprotocol.io", note: "MCP servers and custom tools with OAuth for Jira, Confluence, GitHub, Gmail, Telegram and Notion." }
+      - { id: mastra, label: Mastra, core: true, url: "https://mastra.ai", note: "TypeScript agent framework behind Laplace's agents and workflows." }
+      - { id: rag, label: RAG, kind: concept, core: true, note: "Retrieval over uploaded PDF, DOCX and spreadsheet files.", related: [pgvector, docling] }
+      - { id: docling, label: Docling, core: true, url: "https://github.com/docling-project/docling", note: "Document parsing and ingestion for RAG." }
+      - { id: pgvector, label: pgvector, icon: postgresql, core: true, url: "https://github.com/pgvector/pgvector", note: "Embeddings stored next to the platform data in PostgreSQL.", related: [postgres] }
+      - { id: evals, label: Agent evals, kind: concept, core: true, note: "Scoring whole runs: tool calls, steps and the final outcome, not one answer.", related: [agents, llm-evals] }
+      - { id: llm-evals, label: LLM evals, kind: concept, note: "Scoring a model's single answers against datasets and rubrics, often with LLM-as-judge.", related: [llm, deepeval, langfuse] }
+      - { id: agent-tests, label: Agent tests, kind: concept, note: "Pass/fail scenarios that simulate a user and check what the agent did, run in CI.", related: [scenario, agents, quality] }
+      - { id: benchmarks, label: Benchmarks, kind: concept, note: "Shared test sets for comparing models; good for picking one, not for judging your product.", related: [llm, llm-evals] }
+      - { id: context-eng, label: Context engineering, kind: concept, core: true, note: "Deciding what goes into the context window, and when." }
+      - { id: hitl, label: Human-in-the-loop, kind: concept, core: true, note: "Approval steps before agents take destructive or external actions." }
+      - { id: claude, label: Claude, icon: claude, core: true, url: "https://claude.com" }
+      - { id: claude-code, label: Claude Code, icon: claudecode, url: "https://claude.com/product/claude-code" }
+      - { id: scenario, label: Scenario, url: "https://langwatch.ai/scenario", note: "Agent testing framework used for Laplace." }
+      - { id: letta, label: Letta, url: "https://www.letta.com", note: "Stateful agents with long-term memory.", related: [agents] }
+      - { id: tool-calling, label: Tool calling, kind: concept }
+      - { id: workflows, label: Agentic workflows, kind: concept }
+      - { id: a2a, label: A2A, url:"https://a2a-protocol.org/latest/", note: "Agent-to-agent protocol.", related: [mcp, agents] }
+      - { id: agent-memory, label: Agent memory, kind: concept, related: [letta] }
+      - { id: harness, label: Harness engineering, kind: concept }
+      - { id: skills, label: Agent skills, kind: concept, url: "https://agentskills.io", note: "Folders of instructions, scripts and resources that agents load when needed.", related: [agents, context-eng] }
+      - { id: guardrails, label: Guardrails, kind: concept, related: [prompt-injection] }
+      - { id: python, label: Python, icon: python, url: "https://www.python.org" }
+      - { id: ollama, label: Ollama, icon: ollama, url: "https://ollama.com" }
+      - { id: llamacpp, label: llama.cpp, url: "https://github.com/ggml-org/llama.cpp" }
+      - { id: vllm, label: vLLM, icon: vllm, url: "https://vllm.ai" }
+      - { id: lora, label: LoRA / QLoRA, kind: concept }
+      - { id: quantization, label: Quantization, kind: concept }
+      - { id: langfuse, label: Langfuse, core: true, url: "https://langfuse.com", note: "Open-source LLM observability: traces, prompts and evals.", related: [evals, otel] }
+      - { id: deepeval, label: DeepEval, url: "https://deepeval.com", note: "Open-source framework for LLM and agent evals.", related: [evals] }
+      - { id: bend, label: Bend 2, url: "https://bend-lang.com", note: "Python-like language that checks code against proofs, catching AI mistakes.", related: [python] }
+
+  - id: backend
+    label: Backend
+    color: { dark: "#58A6FF", light: "#0969DA" }
+    nodes:
+      - { id: typescript, label: TypeScript, icon: typescript, core: true, url: "https://www.typescriptlang.org", note: "Main language across backend, frontend and agents.", related: [react, mastra] }
+      - { id: nodejs, label: Node.js, icon: nodedotjs, core: true, url: "https://nodejs.org" }
+      - { id: nestjs, label: NestJS, icon: nestjs, core: true, url: "https://nestjs.com", note: "Main backend framework, including the Laplace core and API." }
+      - { id: sql, label: SQL, core: true, url: "https://www.iso.org/standard/76583.html", related: [postgres, mysql, mariadb] }
+      - { id: postgres, label: PostgreSQL, icon: postgresql, core: true, url: "https://www.postgresql.org" }
+      - { id: redis, label: Redis, icon: redis, core: true, url: "https://redis.io" }
+      - { id: kafka, label: Kafka, icon: apachekafka, core: true, url: "https://kafka.apache.org", related: [event-driven] }
+      - { id: rabbitmq, label: RabbitMQ, icon: rabbitmq, core: true, url: "https://www.rabbitmq.com", related: [event-driven] }
+      - { id: prisma, label: Prisma, icon: prisma, core: true, url: "https://www.prisma.io" }
+      - { id: go, label: Go, icon: go, core: true, url: "https://go.dev", note: "Backend services with Fiber and GORM.", related: [fiber, gorm, go-cli] }
+      - { id: fiber, label: Fiber, core: true, url: "https://gofiber.io" }
+      - { id: gorm, label: GORM, core: true, url: "https://gorm.io", related: [postgres] }
+      - { id: go-cli, label: CLI tools, kind: concept, core: true, related: [bash] }
+      - { id: effect, label: Effect, icon: effect, core: true, url: "https://effect.website", note: "TypeScript library and framework for typed errors, concurrency and services.", related: [typescript] }
+      - { id: express, label: Express, icon: express, url: "https://expressjs.com" }
+      - { id: typeorm, label: TypeORM, icon: typeorm, url: "https://typeorm.io" }
+      - { id: drizzle, label: Drizzle, icon: drizzle, url: "https://orm.drizzle.team" }
+      - { id: mikroorm, label: MikroORM, url: "https://mikro-orm.io" }
+      - { id: zod, label: Zod, icon: zod, url: "https://zod.dev" }
+      - { id: trpc, label: tRPC, icon: trpc, url: "https://trpc.io" }
+      - { id: graphql, label: GraphQL, icon: graphql, url: "https://graphql.org" }
+      - { id: openapi, label: OpenAPI, icon: openapiinitiative, url: "https://www.openapis.org" }
+      - { id: bull, label: Bull, url: "https://github.com/OptimalBits/bull", related: [redis] }
+      - { id: mongodb, label: MongoDB, icon: mongodb, url: "https://www.mongodb.com" }
+      - { id: mysql, label: MySQL, icon: mysql, url: "https://www.mysql.com" }
+      - { id: mariadb, label: MariaDB, icon: mariadb, url: "https://mariadb.org" }
+      - { id: supabase, label: Supabase, icon: supabase, url: "https://supabase.com" }
+      - { id: deno, label: Deno, icon: deno, url: "https://deno.com" }
+      - { id: bun, label: Bun, icon: bun, url: "https://bun.sh" }
+      - { id: gum, label: Gum, url: "https://github.com/charmbracelet/gum", note: "Styled, interactive shell scripts." }
+      - { id: dsa, label: Data structures & algorithms, kind: concept }
+      - { id: ruby, label: Ruby, icon: ruby, url: "https://www.ruby-lang.org", note: "Where I started, before moving on to Python 3 in 2020.", related: [python] }
+
+  - id: architecture
+    label: Software Architecture
+    color: { dark: "#39C5E0", light: "#0598BC" }
+    nodes:
+      - { id: ddd, label: DDD, kind: concept, core: true, note: "Domain-driven design, including a custom DDD for frontend apps." }
+      - { id: clean-arch, label: Clean Architecture, kind: concept, core: true }
+      - { id: microservices, label: Microservices, kind: concept, core: true, note: "Planning a move from two NestJS monoliths to services." }
+      - { id: event-driven, label: Event-driven, kind: concept, core: true, note: "Event-driven architecture (EDA)." }
+      - { id: modular-arch, label: Modular architecture, kind: concept, related: [microservices, ddd] }
+      - { id: feature-based, label: Feature-based architecture, kind: concept, related: [fsd, modular-arch] }
+      - { id: adr, label: ADRs, kind: concept, core: true, note: "Architecture decision records, e.g. Bull vs RabbitMQ vs Kafka." }
+      - { id: c4, label: C4 model, kind: concept, core: true, url: "https://c4model.com", note: "Context, container, component and code diagrams for software architecture.", related: [adr] }
+      - { id: icepanel, label: IcePanel, url: "https://icepanel.io", note: "Collaborative C4 diagramming.", related: [c4] }
+      - { id: system-design, label: System design, kind: concept }
+      - { id: solid, label: SOLID & patterns, kind: concept }
+
+  - id: frontend
+    label: Frontend
+    color: { dark: "#F778BA", light: "#BF3989" }
+    nodes:
+      - { id: react, label: React, icon: react, core: true, url: "https://react.dev" }
+      - { id: tanstack, label: TanStack, icon: tanstack, core: true, url: "https://tanstack.com", note: "TanStack Query and TanStack Router." }
+      - { id: tailwind, label: Tailwind CSS, icon: tailwindcss, core: true, url: "https://tailwindcss.com" }
+      - { id: shadcn, label: shadcn/ui, icon: shadcnui, core: true, url: "https://ui.shadcn.com" }
+      - { id: vite, label: Vite, icon: vite, core: true, url: "https://vite.dev" }
+      - { id: javascript, label: JavaScript, icon: javascript, core: true, url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript" }
+      - { id: html, label: HTML, icon: html5, url: "https://developer.mozilla.org/en-US/docs/Web/HTML" }
+      - { id: css, label: CSS, icon: css, url: "https://developer.mozilla.org/en-US/docs/Web/CSS" }
+      - { id: nextjs, label: Next.js, icon: nextdotjs, url: "https://nextjs.org" }
+      - { id: mobx, label: MobX, icon: mobx, url: "https://mobx.js.org" }
+      - { id: redux, label: Redux Toolkit, icon: redux, url: "https://redux-toolkit.js.org" }
+      - { id: zustand, label: Zustand, url: "https://zustand.docs.pmnd.rs" }
+      - { id: mui, label: MUI, icon: mui, url: "https://mui.com" }
+      - { id: storybook, label: Storybook, icon: storybook, url: "https://storybook.js.org" }
+      - { id: turborepo, label: Turborepo, icon: turborepo, url: "https://turborepo.com" }
+      - { id: fsd, label: Feature-Sliced Design, kind: concept, related: [ddd] }
+      - { id: atomic-design, label: Atomic Design, kind: concept, url: "https://atomicdesign.bradfrost.com", related: [fsd, storybook] }
+      - { id: microfrontends, label: Microfrontends, kind: concept }
+      - { id: astro, label: Astro, icon: astro, url: "https://astro.build" }
+
+  - id: infra
+    label: Infrastructure
+    color: { dark: "#E3B341", light: "#9A6700" }
+    nodes:
+      - { id: docker, label: Docker, icon: docker, core: true, url: "https://www.docker.com" }
+      - { id: kubernetes, label: Kubernetes, icon: kubernetes, core: true, url: "https://kubernetes.io" }
+      - { id: gha, label: GitHub Actions, icon: githubactions, core: true, url: "https://docs.github.com/en/actions" }
+      - { id: otel, label: OpenTelemetry, icon: opentelemetry, core: true, url: "https://opentelemetry.io" }
+      - { id: grafana, label: Grafana, icon: grafana, core: true, url: "https://grafana.com" }
+      - { id: minio, label: MinIO, icon: minio, core: true, url: "https://min.io", note: "S3-compatible storage for uploaded files." }
+      - { id: linux, label: Linux, icon: linux, core: true, url: "https://www.kernel.org" }
+      - { id: bash, label: Bash, icon: gnubash, core: true, url: "https://www.gnu.org/software/bash/" }
+      - { id: prometheus, label: Prometheus, icon: prometheus, url: "https://prometheus.io" }
+      - { id: jaeger, label: Jaeger, icon: jaeger, url: "https://www.jaegertracing.io" }
+      - { id: nginx, label: Nginx, icon: nginx, url: "https://nginx.org" }
+      - { id: caddy, label: Caddy, icon: caddy, url: "https://caddyserver.com" }
+      - { id: rustfs, label: RustFS, icon: rustfs, url: "https://rustfs.com" }
+      - { id: gitlab-ci, label: GitLab CI, icon: gitlab, url: "https://docs.gitlab.com/ci/" }
+      - { id: jenkins, label: Jenkins, icon: jenkins, url: "https://www.jenkins.io" }
+      - { id: git, label: Git, icon: git, url: "https://git-scm.com" }
+      - { id: nushell, label: Nushell, icon: nushell, url: "https://www.nushell.sh" }
+      - { id: litmus, label: Litmus, url: "https://litmuschaos.io", note: "Chaos engineering for cloud-native apps and infrastructure.", related: [kubernetes, k6, backend] }
+
+  - id: quality
+    label: Testing & Quality
+    color: { dark: "#3FB950", light: "#1A7F37" }
+    nodes:
+      - { id: playwright, label: Playwright, core: true, url: "https://playwright.dev" }
+      - { id: cypress, label: Cypress, icon: cypress, core: true, url: "https://www.cypress.io" }
+      - { id: vitest, label: Vitest, icon: vitest, core: true, url: "https://vitest.dev" }
+      - { id: jest, label: Jest, icon: jest, core: true, url: "https://jestjs.io" }
+      - { id: k6, label: k6, icon: k6, core: true, url: "https://k6.io", note: "Load testing." }
+      - { id: testing-library, label: Testing Library, icon: testinglibrary, url: "https://testing-library.com" }
+      - { id: postman, label: Postman, icon: postman, url: "https://www.postman.com" }
+      - { id: fallow, label: Fallow, url: "https://fallow.tools", note: "Finds dead code, duplication and architecture issues in TypeScript and JavaScript codebases.", related: [typescript, architecture] }
+      - { id: golangci-lint, label: golangci-lint, url: "https://golangci-lint.run", note: "Fast runner for Go linters.", related: [go, architecture] }
+      - { id: e2e, label: e2e, core: true, url: "https://e2e.com", note: "Open-source e2e test runner for web and mobile apps, mixing coded and AI-agent steps.", related: [agents, playwright] }
+
+  - id: security
+    label: Security
+    color: { dark: "#FF7B72", light: "#CF222E" }
+    nodes:
+      - { id: owasp, label: OWASP Top 10, icon: owasp, core: true, url: "https://owasp.org/www-project-top-ten/" }
+      - { id: secure-sdlc, label: Secure SDLC, kind: concept, core: true }
+      - { id: ai-safety, label: AI Safety, kind: concept, core: true, related: [llm, agents, prompt-injection, guardrails] }
+      - { id: prompt-injection, label: Prompt-injection defense, kind: concept, core: true, related: [agents] }
+      - { id: snyk, label: Snyk, icon: snyk, core: true, url: "https://snyk.io" }
+      - { id: sonarqube, label: SonarQube, icon: sonarqubeserver, core: true, url: "https://www.sonarsource.com/products/sonarqube/" }
+      - { id: kali, label: Kali Linux, icon: kalilinux, core: true, url: "https://www.kali.org" }
+      - { id: sandboxing, label: Sandboxing, kind: concept, related: [agents] }
+      - { id: tool-permissions, label: Tool permissions, kind: concept, related: [mcp] }
+
+# Projects connect to the center node and to the skills they used.
+projects:
+  - { id: laplace, label: Laplace, core: true, note: "AI platform for teams, co-built with two other engineers: agents and workflows across Jira, Confluence, GitHub, Gmail, Telegram and Notion, plus RAG over uploaded documents.", related: [mcp, mastra, nestjs, react, docling, pgvector, minio, redis, bull, scenario, evals, turborepo, tanstack] }
+  - { id: rnd-team, label: R&D team, core: true, note: "Security R&D.", related: [secure-sdlc, owasp] }
+  - { id: simple-icons, label: Simple Icons, icon: simpleicons, core: true, url: "https://github.com/simple-icons/simple-icons/pull/10939", note: "Contributed the TypeORM icon.", related: [typeorm] }
+
+# Extra edges between nodes in different groups.
+links:
+  - [typescript, nestjs]
+  - [typescript, javascript]
+  - [nodejs, nestjs]
+  - [javascript, nodejs]
+  - [docker, kubernetes]
+  - [otel, grafana]
+  - [playwright, javascript]
+  - [ddd, clean-arch]
+  - [microservices, kafka]
+  - [hitl, tool-permissions]
+  - [context-eng, rag]
+
+# Career timeline. Years are estimates; edit them freely.
+# `items` are node ids, so icons and labels come from the graph above; `group` sets the stage color.
+timeline:
+  - { when: "2017+", title: Self-taught foundations, group: frontend, items: [html, css, ruby, python] }
+  - { when: "2021", title: QA & test automation, group: quality, items: [javascript, cypress, jest, testing-library, playwright, postman, k6] }
+  - { when: "2022", title: Full-stack TypeScript, group: backend, items: [typescript, react, mobx, nestjs, prisma, typeorm, redis, postgres, docker] }
+  - { when: "2023", title: Full-stack TypeScript, group: frontend, items: [tailwind, shadcn, vite, nextjs, zod, drizzle] }
+  - { when: "2024", title: Backend with Golang, group: backend, items: [go, sql, kubernetes, rabbitmq, kafka] }
+  - { when: "2025", title: Software Architecture, group: architecture, items: [ddd, clean-arch, modular-arch, microservices, event-driven, feature-based, fsd, atomic-design, adr] }
+  - { when: "2025+", title: AI engineering, group: ai, items: [mcp, a2a, skills, mastra, letta, rag, llm-evals, evals, agent-tests, benchmarks] }
+
+# A second thread drawn under the timeline.
+timeline_thread:
+  label: Security
+  items: [owasp, secure-sdlc, rnd-team, ai-safety]

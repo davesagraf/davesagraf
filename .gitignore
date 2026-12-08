@@ -1,0 +1,4 @@
+node_modules/
+# Built by the workflow and deployed to GitHub Pages, so it isn't committed.
+site/
+.DS_Store
