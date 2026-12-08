@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="An interactive 3D knowledge graph of a software engineer's skills, tools, concepts and projects. Drag to rotate, scroll to zoom, search for a technology, filter by area and click a node to see its connections. Labeled pills with brand icons float in clusters on a dark or light background, like an Obsidian graph view.">
+<meta name="description" content="__DESCRIPTION__">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='5' fill='%23A371F7'/%3E%3Ccircle cx='6' cy='8' r='3' fill='%2358A6FF'/%3E%3Ccircle cx='26' cy='9' r='3' fill='%233FB950'/%3E%3Ccircle cx='24' cy='25' r='3' fill='%23FF7B72'/%3E%3Ccircle cx='7' cy='24' r='3' fill='%23E3B341'/%3E%3C/svg%3E">
+<style>
+__FONTS__
+:root {
+  --bg: #0D1117; --panel: rgba(22, 27, 34, 0.88); --border: #30363D;
+  --text: #E6EDF3; --muted: #8B949E; --chip: #161B22;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #FFFFFF; --panel: rgba(246, 248, 250, 0.92); --border: #D0D7DE;
+  --text: #1F2328; --muted: #59636E; --chip: #FFFFFF;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
+  font: 500 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+#graph { position: fixed; inset: 0; cursor: grab; }
+.mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+header { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; gap: 12px; align-items: flex-start;
+  pointer-events: none; z-index: 4; }
+header > * { pointer-events: auto; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.intro { padding: 12px 14px; max-width: 420px; }
+.intro h1 { margin: 0; font-size: 16px; font-weight: 600; }
+.intro p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; }
+.intro a { color: inherit; }
+.tools { margin-left: auto; display: flex; gap: 8px; align-items: flex-start; }
+.search { position: relative; width: 240px; }
+.search input { width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--text); font: inherit; outline: none;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.search input:focus { border-color: var(--muted); }
+#results { margin-top: 6px; padding: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.icon-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel);
+  color: var(--text); font-size: 17px; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.chip { --c: var(--muted); border: 1px solid color-mix(in srgb, var(--c) 65%, transparent); background: var(--chip);
+  color: var(--text); border-radius: 999px; padding: 4px 10px 4px 22px; font: 500 12.5px/1.4 Inter, sans-serif;
+  cursor: pointer; position: relative; }
+.chip::before { content: ""; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px;
+  border-radius: 50%; background: var(--c); }
+.chip:hover { background: color-mix(in srgb, var(--c) 14%, var(--chip)); }
+.legend-chip[aria-pressed="false"] { opacity: 0.4; }
+.legend-chip[aria-pressed="false"]::before { background: transparent; border: 1.5px solid var(--c); }
+#legend { position: fixed; left: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 6px; max-width: min(760px, calc(100vw - 32px));
+  padding: 8px; z-index: 2; }
+#panel { position: fixed; right: 16px; top: 72px; width: 320px; max-height: calc(100vh - 150px); overflow: auto;
+  padding: 14px 16px 16px; z-index: 3; }
+.p-head { display: flex; align-items: center; gap: 10px; }
+.p-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.p-head h2 { margin: 0; font-size: 17px; font-weight: 600; flex: 1; }
+.p-close { border: 0; background: none; color: var(--muted); font-size: 22px; cursor: pointer; line-height: 1; padding: 0 2px; }
+.p-meta { margin: 4px 0 0 20px; color: var(--muted); font-size: 12.5px; }
+.p-note { margin: 12px 0 0; }
+.p-link { display: inline-block; margin-top: 10px; color: var(--text); font-size: 13px; }
+.p-sub { margin: 14px 0 8px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+.p-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hint { position: fixed; right: 16px; bottom: 16px; color: var(--muted); font-size: 12px; z-index: 1; }
+#nogl { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; z-index: 4; }
+[hidden] { display: none !important; }
+@media (max-width: 720px) {
+  header { flex-direction: column; }
+  .tools { margin-left: 0; width: 100%; }
+  .search { flex: 1; width: auto; }
+  #panel { left: 16px; right: 16px; width: auto; top: auto; bottom: 16px; max-height: 45vh; }
+  .hint { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="graph" aria-label="Interactive 3D knowledge graph"></div>
+<header>
+  <div class="intro card">
+    <h1>__NAME__'s knowledge graph</h1>
+    <p><span id="count">0</span> tools, ideas and projects · <a href="https://github.com/__HANDLE__">github.com/__HANDLE__</a></p>
+  </div>
+  <div class="tools">
+    <div class="search">
+      <input id="search" type="search" placeholder="Search, e.g. MCP or Kafka" autocomplete="off" aria-label="Search the graph">
+      <div id="results" class="card" hidden></div>
+    </div>
+    <button id="theme" class="icon-btn" type="button">☀︎</button>
+  </div>
+</header>
+<div id="panel" class="card" hidden></div>
+<div id="legend" class="card" aria-label="Filter by area"></div>
+<div class="hint mono">drag to rotate · scroll to zoom · click a node</div>
+<div id="nogl" hidden><p>This graph needs WebGL, which this browser doesn't offer.<br><a href="https://github.com/__HANDLE__">Back to the profile</a></p></div>
+<script>window.__GRAPH__ = __DATA__;</script>
+<script>__APP__</script>
+</body>
+</html>

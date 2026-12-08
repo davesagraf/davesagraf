@@ -1,4 +1,5 @@
 node_modules/
 # Built by the workflow and deployed to GitHub Pages, so it isn't committed.
-site/
+# The leading slash keeps scripts/site/ (the page's sources) out of this rule.
+/site/
 .DS_Store
